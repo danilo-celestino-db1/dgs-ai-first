@@ -1,0 +1,44 @@
+{
+  "mcpServers": {
+    "filesystem-workspace": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": [
+        "/c", "npx", "-y", "@modelcontextprotocol/server-filesystem@latest",
+        "./src",
+        "./specs",
+        "./skills",
+        "./prompts"
+      ],
+      "description": "Leitura e escrita nas pastas de trabalho do projeto. Não inclui docs de negócio nem corpus — ver filesystem-sources."
+    },
+    "filesystem-sources": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": [
+        "/c", "npx", "-y", "@modelcontextprotocol/server-filesystem@latest",
+        "./docs/novatech",
+        "./data/retrieval-corpus"
+      ],
+      "description": "Leitura das fontes de negócio e corpus de RAG. Instância separada: mesmo que o server não tenha modo read-only nativo, o isolamento de processo impede que tools de escrita do filesystem-workspace alcancem estas pastas. Complementar com ACLs de SO (icacls /deny ...W) para enforcement real."
+    },
+    "git": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["mcp-server-git", "--repository", "."],
+      "description": "Acesso ao histórico, diff e branches do repositório local. Requer uvx instalado (pip install uv). Tools de escrita (git_commit, git_add) disponíveis — usar somente com confirmação manual habilitada no cliente."
+    },
+    "memory": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-memory@latest"],
+      "description": "Knowledge graph persistente para decisões arquiteturais (ADRs), linguagem ubíqua e contexto entre sessões."
+    },
+    "everything": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-everything@latest"],
+      "description": "Server de referência para validar o setup MCP (expõe Tools, Resources e Prompts de teste). Não acessa o sistema de arquivos do projeto."
+    }
+  }
+}
